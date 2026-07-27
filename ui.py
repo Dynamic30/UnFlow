@@ -23,7 +23,8 @@ BARS = 9
 BAR_W = 4
 BAR_GAP = 5
 PAD = 16
-WIDTH = PAD * 2 + BARS * BAR_W + (BARS - 1) * BAR_GAP
+CANCEL_W = 24
+WIDTH = PAD * 2 + BARS * BAR_W + (BARS - 1) * BAR_GAP + CANCEL_W
 HEIGHT = 36
 MIN_H = 4
 MAX_H = HEIGHT - 14
@@ -63,6 +64,7 @@ class Overlay(QWidget):
         self._drag = None
         # Set when the user clicks the bar; poll this to stop recording.
         self.stop_requested = threading.Event()
+        self.cancel_requested = threading.Event()  
 
         self._level_sig.connect(self._set_target)
         self._state_sig.connect(self._set_state)
@@ -142,6 +144,15 @@ class Overlay(QWidget):
             )
             painter.fillPath(bar, colour)
 
+        # Draw a red dustbin emoji in the reserved cancel zone (right side of pill)
+        cancel_rect = QRectF(WIDTH - CANCEL_W - PAD / 2, 0, CANCEL_W, HEIGHT)
+        painter.setPen(QColor(220, 60, 60))
+        font = painter.font()
+        font.setPointSize(14)
+        painter.setFont(font)
+        painter.drawText(cancel_rect, Qt.AlignCenter,"X")
+
+
     # Drag to move, click to stop.
     def mousePressEvent(self, event):
         self._drag = event.globalPosition().toPoint() - self.pos()
@@ -154,7 +165,11 @@ class Overlay(QWidget):
 
     def mouseReleaseEvent(self, _event):
         if self._drag is not None and not self._moved:
-            self.stop_requested.set()
+            click_x = _event.position().x()  # NEW
+            if click_x > WIDTH - CANCEL_W:   # NEW: clicked in the cancel zone
+                self.cancel_requested.set()   # NEW
+            else:
+                self.stop_requested.set()
         self._drag = None
 
 

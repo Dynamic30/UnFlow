@@ -47,6 +47,10 @@ def voice_record(overlay=None):
     while not stop_flag.is_set():
         if overlay is not None and overlay.stop_requested.is_set():  # NEW: allow click-to-stop
             break  # NEW
+        if overlay is not None and overlay.cancel_requested.is_set():  # NEW
+            stream.stop()
+            stream.close()
+            return None
         time.sleep(0.1)
 
 
