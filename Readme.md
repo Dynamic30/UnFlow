@@ -33,3 +33,5 @@ UnFlow lets you record your voice with a single hotkey, transcribes it locally u
 3. Bind toggle.sh to a hotkey of your choice
 4. Press the hotkey to start recording, press again to stop and transcribe
 5. Click the 'X' button to stop transcription
+
+- For more detail, see [SETUP.md](SETUP.md)
