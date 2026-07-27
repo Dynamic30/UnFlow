@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+recorded_audio.wav
+/tmp/
+*.log
+.venv/
+venv/
+.claude/
