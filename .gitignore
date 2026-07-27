@@ -6,4 +6,4 @@ recorded_audio.wav
 *.log
 .venv/
 venv/
-.claude/
+.claude/FETCH_HEAD
