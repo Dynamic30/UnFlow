@@ -4,10 +4,13 @@ from scipy.io import wavfile
 import queue
 import threading
 import time
+import os
+import tempfile
 
 import signal
 
 stop_flag = threading.Event()
+STOP_FILE = os.path.join(tempfile.gettempdir(), "unflow.stop")
 
 def handle_stop(signum, frame):
     stop_flag.set()
@@ -33,7 +36,8 @@ def callback(indata, frames, time, status):
 def voice_record(overlay=None):
     global _overlay
     _overlay = overlay
-
+    if os.path.exists(STOP_FILE):
+        os.remove(STOP_FILE)
 
     stream = sd.InputStream(
         samplerate=SAMPLE_RATE,
@@ -45,6 +49,9 @@ def voice_record(overlay=None):
     stream.start()
 
     while not stop_flag.is_set():
+        if os.path.exists(STOP_FILE):
+            os.remove(STOP_FILE)
+            break
         if overlay is not None and overlay.stop_requested.is_set():  # NEW: allow click-to-stop
             break  # NEW
         if overlay is not None and overlay.cancel_requested.is_set():  # NEW
