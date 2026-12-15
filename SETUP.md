@@ -40,9 +40,7 @@ No extra install needed — `pyperclip` uses the built-in `pbcopy`.
 ### Windows
 No extra install needed — `pyperclip` uses the built-in clipboard API.
 
-## 3. Configure paths (Linux/macOS only)
-
-Windows users can skip this — see Step 6 for the hotkey equivalent instead.
+## 3. Configure paths
 
 Copy the example env file and edit it:
 
@@ -65,6 +63,8 @@ which python      # Linux/macOS
 
 (run this inside the environment you installed dependencies into)
 
+On Windows, set only `PYTHON_BIN`, pointing to `pythonw.exe` (e.g. `C:\path\to\UnFlow\.venv\Scripts\pythonw.exe`). `PROJECT_DIR` is not needed.
+
 ## 4. Make the toggle script executable (Linux/macOS)
 
 ```bash
@@ -82,7 +82,10 @@ chmod +x toggle.sh
 Check `/tmp/unflow.log` if something doesn't work.
 
 ### Windows
-Run the equivalent toggle script (`toggle.ps1` or `toggle.bat`, if provided) twice the same way, or run `python main.py` directly for a manual test — Ctrl+C won't cleanly stop it once the overlay is running, so use the click-to-stop or hotkey path instead.
+```powershell
+powershell -ExecutionPolicy Bypass -File toggle.ps1   # starts recording
+powershell -ExecutionPolicy Bypass -File toggle.ps1   # stops, transcribes, copies to clipboard
+```
 
 ## 6. Bind to a hotkey
 
@@ -113,13 +116,17 @@ Global hotkeys aren't scriptable from the terminal the way KDE allows. Use one o
 - **Karabiner-Elements** / **BetterTouchTool** for finer-grained key remapping (e.g. mapping a Fn/Globe key)
 
 ### Windows
-Windows has no built-in "run command on hotkey" UI. Use one of:
-- **AutoHotkey** (recommended) — a small `.ahk` script binds a key combo to run your `toggle.ps1`/`toggle.bat`
-- Task Scheduler with a keyboard-trigger workaround (clunkier, not recommended)
+Windows has no built-in "run command on hotkey" UI. Use **AutoHotkey v2**. This `.ahk` script binds Ctrl+Alt+Space:
+
+```
+^!Space::Run 'powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\path\to\UnFlow\toggle.ps1"'
+```
+
+Put the `.ahk` file in `shell:startup` so it runs at login.
 
 ## Notes
 
 - First run downloads the faster-whisper model (~500MB for `small`) — expect a delay.
-- On Linux, the overlay requires `QT_QPA_PLATFORM=xcb` (already set in `ui.py`) since frameless windows can't be positioned under native Wayland. macOS/Windows don't need this.
+- On Linux, the overlay requires `QT_QPA_PLATFORM=xcb` since frameless windows can't be positioned under native Wayland. `ui.py` sets it only on Linux.
 - Stop the recording either by pressing the hotkey again or by clicking the floating bar.
-- `toggle.sh` is Linux/macOS (bash). Windows needs a separate `toggle.ps1` (PowerShell) or `toggle.bat` using equivalent start/stop logic (process lock file + `Stop-Process`/`taskkill` instead of `kill -SIGTERM`). **Not included in this repo yet** — Windows users will need to write their own, or wait for it to be added.
+- `toggle.ps1` is the Windows version. Since Windows has no SIGTERM, it stops recording by creating a stop file in `%TEMP%`.

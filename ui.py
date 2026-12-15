@@ -7,12 +7,13 @@ Run `python ui.py` for a standalone demo with fake audio levels.
 """
 
 import os
+import sys
 
 # Wayland can't position frameless windows; XWayland can.
-os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+if sys.platform.startswith("linux"):
+    os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
 
 import math
-import sys
 import threading
 
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal

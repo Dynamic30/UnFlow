@@ -12,11 +12,8 @@ source "$SCRIPT_DIR/.env"
 
 LOCK_FILE="/tmp/unflow.lock"
 
-if [ -f "$LOCK_FILE" ]; then
-    PID=$(cat "$LOCK_FILE")
-    if kill -0 "$PID" 2>/dev/null; then
-        kill -SIGTERM "$PID"
-    fi
+if [ -f "$LOCK_FILE" ] && kill -0 "$(cat "$LOCK_FILE")" 2>/dev/null; then
+    kill -SIGTERM "$(cat "$LOCK_FILE")"
     rm -f "$LOCK_FILE"
 else
     cd "$PROJECT_DIR" || exit 1
