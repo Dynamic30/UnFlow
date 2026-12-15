@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo/01-bars.svg" width="96" alt="UnFlow logo">
+  <img src="img/01-bars.svg" width="96" alt="UnFlow logo">
 </p>
 
 <h1 align="center">UnFlow</h1>
